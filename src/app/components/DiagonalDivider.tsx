@@ -27,7 +27,7 @@ export default function DiagonalDivider({
           <polygon points="0,218 1440,0 1440,300 0,300" fill={to} />
           <polygon
             points="0,256 250,218 250,256 0,294"
-            fill="var(--accent-soft, #eaf3b9)"
+            fill="var(--accent-soft)"
           />
           <polygon points="0,214 370,158 370,200 0,256" fill="var(--accent)" />
           <polygon
@@ -39,7 +39,7 @@ export default function DiagonalDivider({
           />
           <polygon
             points="1320,18 1440,0 1440,42 1320,60"
-            fill="var(--accent-soft, #eaf3b9)"
+            fill="var(--accent-soft)"
           />
         </g>
       </svg>

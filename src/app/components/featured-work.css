@@ -124,7 +124,7 @@
 }
 
 .featured-work__link:is(:hover, :focus-visible) .featured-work__view {
-  background: var(--accent-soft);
+  background: var(--accent-hover);
 }
 
 .featured-work__mobile-arrow {
@@ -180,11 +180,6 @@
 
 @media (width < 768px) and (prefers-reduced-motion: no-preference),
   (min-height: 660px) and (prefers-reduced-motion: no-preference) {
-  .featured-work__heading {
-    position: sticky;
-    top: 5.5rem;
-  }
-
   .featured-work__card {
     position: sticky;
     opacity: var(--work-card-opacity, 1);

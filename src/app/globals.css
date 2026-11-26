@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f0f0ed;
-  --foreground: #111111;
-  --accent: #a8c400;
-  --accent-soft: #eaf3b9;
+  --background: #f8f9fa;
+  --foreground: #000000;
+  --accent: #aed100;
+  --accent-hover: #cff128;
+  --accent-text: #586900;
+  --accent-soft: #eff7c4;
 }
 
 @theme inline {

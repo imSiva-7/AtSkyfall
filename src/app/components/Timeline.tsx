@@ -90,7 +90,7 @@ const JourneyMilestone = ({
             MILESTONE {String(index + 1).padStart(2, "0")}
           </span>
         </div>
-        <p className="mb-2 text-xl font-black leading-none tracking-tight text-[var(--accent)] lg:text-2xl">
+        <p className="mb-2 text-xl font-black leading-none tracking-tight text-[color:var(--accent-text)] lg:text-2xl">
           {event.y}
         </p>
         <h3 className="mb-2 text-lg font-extrabold leading-tight tracking-tight lg:text-xl">

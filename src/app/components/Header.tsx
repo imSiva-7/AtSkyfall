@@ -125,12 +125,12 @@ export default function Header({ scrollToTop, scrollTo }: Props) {
           >
             <polygon
               points="0,70 40,30 44,30 4,70"
-              fill="#a8c400"
+              fill="var(--accent)"
               opacity="0.12"
             />
             <polygon
               points="0,78 40,38 42,38 2,78"
-              fill="#a8c400"
+              fill="var(--accent)"
               opacity="0.07"
             />
           </svg>

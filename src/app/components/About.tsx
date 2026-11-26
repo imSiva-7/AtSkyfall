@@ -12,7 +12,7 @@ const About = forwardRef<HTMLElement>((_, ref) => {
         <p className="mb-8 text-[10px] tracking-[0.5em] text-black/50 sm:mb-12 sm:text-xs">// 01 — A LITTLE ABOUT ME</p>
         <div className="grid items-center gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
           <motion.div initial={reduceMotion ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-            <h2 className="text-[clamp(2.4rem,5vw,4.4rem)] font-extrabold uppercase leading-[0.98] tracking-tight">A designer&apos;s eye.<br /><span className="text-[var(--accent)]">A developer&apos;s mind.</span></h2>
+            <h2 className="text-[clamp(2.4rem,5vw,4.4rem)] font-extrabold uppercase leading-[0.98] tracking-tight">A designer&apos;s eye.<br /><span className="text-[color:var(--accent-text)]">A developer&apos;s mind.</span></h2>
             <p className="mt-7 max-w-xl text-lg font-semibold leading-relaxed sm:text-xl">I&apos;m Siva, a full stack developer seeking opportunities to contribute to a software development team.</p>
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-black/60 sm:text-base">My background combines a B.Sc. in Computer Science and an M.Sc. in Information Technology with full stack internships at Weboin Technologies and Aivida Healthcare Technologies, hands-on web projects, and freelance work. I focus on responsive interfaces, clear code, and practical problem-solving.</p>
             <div className="mt-7 flex flex-wrap gap-2">
@@ -36,7 +36,7 @@ const About = forwardRef<HTMLElement>((_, ref) => {
                   <rect x="0" y="0" width="300" height="230" rx="12" fill="#252525" stroke="#4a4a4a" />
                   <path d="M0 30h300" stroke="#4a4a4a" />
                   <circle cx="16" cy="15" r="3" fill="var(--accent)" /><circle cx="27" cy="15" r="3" fill="#666" /><circle cx="38" cy="15" r="3" fill="#666" />
-                  <rect x="20" y="52" width="260" height="156" rx="6" fill="#f0f0ed" />
+                  <rect x="20" y="52" width="260" height="156" rx="6" fill="var(--background)" />
                   <rect x="36" y="70" width="25" height="7" rx="2" fill="#111" />
                   <path d="M203 74h20m10 0h20" stroke="#aaa" strokeWidth="3" />
                   <rect x="36" y="98" width="121" height="10" rx="3" fill="#111" /><rect x="36" y="115" width="90" height="10" rx="3" fill="#111" />

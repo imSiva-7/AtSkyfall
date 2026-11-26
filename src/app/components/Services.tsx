@@ -49,7 +49,7 @@ const Services = forwardRef<HTMLElement>((_, ref) => {
           <div className="relative overflow-hidden rounded-2xl bg-[#111111] p-7 text-white sm:p-10 lg:sticky lg:top-28">
             <svg className="pointer-events-none absolute right-0 top-0 h-32 w-44 opacity-30" viewBox="0 0 180 130" aria-hidden="true">
               <polygon points="60,0 180,0 180,28 0,62 0,34" fill="var(--accent)" />
-              <polygon points="90,50 180,33 180,56 90,73" fill="var(--accent-soft, #eaf3b9)" />
+              <polygon points="90,50 180,33 180,56 90,73" fill="var(--accent-soft)" />
               <polygon points="130,87 180,77 180,103 130,113" fill="none" stroke="var(--accent)" />
             </svg>
             <p className="relative mb-8 text-[10px] tracking-[0.3em] text-[var(--accent)]">THOUGHTFUL DESIGN. SOLID CODE.</p>

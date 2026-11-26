@@ -96,7 +96,7 @@ export default function ServiceFaq() {
                   <div>
                   <div className="flex items-start gap-3 pt-4 sm:gap-4">
                     <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft,#eaf3b9)] text-xs font-extrabold sm:h-10 sm:w-10"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-extrabold sm:h-10 sm:w-10"
                       aria-hidden="true"
                     >
                       S
@@ -119,7 +119,7 @@ export default function ServiceFaq() {
           <h3 className="mb-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
             Your questions.
             <br />
-            <span className="text-[var(--accent)]">Answered.</span>
+            <span className="text-[color:var(--accent-text)]">Answered.</span>
           </h3>
           <p className="max-w-sm text-sm leading-relaxed text-black/60 sm:text-base">
             A quick overview of my skills, education, projects, and the

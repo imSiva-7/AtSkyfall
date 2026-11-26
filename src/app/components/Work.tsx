@@ -167,7 +167,7 @@ function ProjectCard({
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute right-8 top-9 h-12 w-12 rounded-full bg-[#d9ee84] opacity-90"
+          className="pointer-events-none absolute right-8 top-9 h-12 w-12 rounded-full bg-[var(--accent-hover)] opacity-90"
           aria-hidden="true"
         />
         <div className="relative z-10">
@@ -185,7 +185,7 @@ function ProjectCard({
           >
             <div className="work-desktop-screen">
               {previewFailed ? (
-                <div className="flex h-full items-center justify-center bg-[#f0f0ed] px-4 text-center text-sm font-bold text-black">
+                <div className="flex h-full items-center justify-center bg-[var(--background)] px-4 text-center text-sm font-bold text-black">
                   {project.title}
                 </div>
               ) : (
@@ -227,7 +227,7 @@ function ProjectCard({
             <div className="work-phone-speaker" />
           </div>
         </div>
-        <div className="relative z-10 flex items-end justify-between gap-4 border-t border-[#d9ee84]/60 pt-4">
+        <div className="relative z-10 flex items-end justify-between gap-4 border-t border-[var(--accent-hover)]/60 pt-4">
           <div className="min-w-0">
             <p className="mb-1 text-[10px] text-white/65">
               {String(index + 1).padStart(2, "0")} / PROJECT
@@ -235,7 +235,7 @@ function ProjectCard({
             <p className="truncate text-xs font-semibold">{project.display}</p>
           </div>
           <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d9ee84] bg-black/20 text-[#d9ee84] transition-colors group-hover:bg-[#d9ee84] group-hover:text-black"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--accent-hover)] bg-black/20 text-[var(--accent-hover)] transition-colors group-hover:bg-[var(--accent-hover)] group-hover:text-black"
             aria-hidden="true"
           >
             ↗
@@ -480,7 +480,7 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
           <div className="mt-10 px-5 text-center sm:mt-12">
             <a
               href="#contact"
-              className="inline-flex w-full max-w-md items-center justify-center gap-3 rounded-xl bg-[var(--accent)] px-7 py-5 text-base font-extrabold uppercase tracking-tight text-black transition-colors hover:bg-[#bedb20] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-xl"
+              className="inline-flex w-full max-w-md items-center justify-center gap-3 rounded-xl bg-[var(--accent)] px-7 py-5 text-base font-extrabold uppercase tracking-tight text-black transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-xl"
             >
               Discuss Growth <span aria-hidden="true">↗</span>
             </a>
@@ -498,8 +498,8 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
             border-radius: 50%;
             background: radial-gradient(
               circle at 32% 28%,
-              #f2ffb4,
-              #b7d744 44%,
+              var(--accent-soft),
+              var(--accent) 44%,
               #456524 78%
             );
             box-shadow: inset -10px -12px 20px #24341488;
@@ -551,7 +551,7 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
             border: 8px solid #171918;
             border-bottom-width: 5px;
             border-radius: 13px 13px 2px 2px;
-            background: #f0f0ed;
+            background: var(--background);
           }
           .work-desktop-chin {
             height: 19px;
@@ -593,7 +593,7 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
             height: 100%;
             overflow: hidden;
             border-radius: 12px;
-            background: #f0f0ed;
+            background: var(--background);
           }
           .work-phone-speaker {
             position: absolute;

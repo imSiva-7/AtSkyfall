@@ -83,7 +83,7 @@ const Contact = forwardRef<HTMLElement>((_, ref) => {
       </p>
       <a
         href="mailto:sivabxng@gmail.com"
-        className="flex max-w-full items-center justify-center gap-3 rounded-2xl bg-[var(--accent)] px-6 py-5 text-lg font-extrabold text-black transition-colors hover:bg-[#bedb20] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-12 sm:py-6 sm:text-2xl"
+        className="flex max-w-full items-center justify-center gap-3 rounded-2xl bg-[var(--accent)] px-6 py-5 text-lg font-extrabold text-black transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-12 sm:py-6 sm:text-2xl"
       >
         <span className="break-all">sivabxng@gmail.com</span>
         <span aria-hidden="true">↗</span>
