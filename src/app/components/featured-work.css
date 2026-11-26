@@ -55,7 +55,7 @@
   margin-bottom: clamp(1.35rem, 4vw, 4rem);
 }
 
-.featured-work__card:focus-within {
+.featured-work__card:has(.featured-work__link:focus-visible) {
   z-index: 1;
 }
 
@@ -192,12 +192,12 @@
     transform-origin: center top;
   }
 
-  .featured-work__card:focus-within {
+  .featured-work__card:has(.featured-work__link:focus-visible) {
     opacity: 1;
     scale: 1;
   }
 
-  .featured-work__card[data-covered]:not(:focus-within) {
+  .featured-work__card[data-covered]:not(:has(.featured-work__link:focus-visible)) {
     pointer-events: none;
   }
 }
