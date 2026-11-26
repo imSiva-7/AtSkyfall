@@ -15,8 +15,8 @@ export default function Page() {
       <div id="skills" className="scroll-mt-20"><SkillsSection /></div>
       <DiagonalDivider from="#ffffff" to="#242424" compact />
       <div id="projects" className="scroll-mt-20"><ProjectSection /></div>
-      <ProjectSection team />
       <DiagonalDivider from="#242424" to="var(--background)" reverse />
+      <ProjectSection team />
       <div id="education" className="scroll-mt-20"><EducationSection /></div>
       <div className="bg-[var(--foreground)] text-[var(--background)]">
         <ContactSection />

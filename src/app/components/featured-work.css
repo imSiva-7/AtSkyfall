@@ -1,0 +1,216 @@
+.featured-work {
+  background: var(--background);
+  color: #000;
+  padding: clamp(2rem, 5vw, 5rem) clamp(1rem, 2vw, 2.5rem);
+  padding-bottom: clamp(3rem, 7vw, 7rem);
+}
+
+.featured-work__heading,
+.featured-work__stack {
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+.featured-work__heading {
+  container-type: inline-size;
+  margin-bottom: clamp(1rem, 4vw, 4rem);
+  text-align: center;
+}
+
+.featured-work__eyebrow,
+.featured-work__category {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.featured-work__title {
+  font-family: Arial, sans-serif;
+  font-size: 30cqi;
+  font-weight: 900;
+  line-height: 1.03;
+  letter-spacing: -0.055em;
+  text-indent: -0.055em;
+  text-transform: uppercase;
+  transform: scaleY(1.2);
+}
+
+.featured-work__stack {
+  isolation: isolate;
+  max-width: 1440px;
+  display: flex;
+  flex-direction: column;
+}
+
+.featured-work__card {
+  min-width: 0;
+  border-radius: clamp(0.85rem, 2vw, 1.5rem);
+  background: #000;
+  color: white;
+  box-shadow: 0 -5px 25px #0002, 0 12px 30px #0002;
+}
+
+.featured-work__card:not(:last-child) {
+  margin-bottom: clamp(1.35rem, 4vw, 4rem);
+}
+
+.featured-work__card:focus-within {
+  z-index: 1;
+}
+
+.featured-work__link {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.featured-work__link:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 4px;
+}
+
+.featured-work__preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.featured-work__image {
+  object-fit: cover;
+  object-position: center top;
+}
+
+.featured-work__details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1rem, 2.6vw, 2rem);
+}
+
+.featured-work__details h3 {
+  margin-block: 0.25rem;
+  font-size: clamp(1.25rem, 3.4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.featured-work__category {
+  color: var(--accent);
+}
+
+.featured-work__description {
+  max-width: 65ch;
+  color: #ddd;
+  font-size: clamp(0.78rem, 1.3vw, 1rem);
+}
+
+.featured-work__view {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  flex-shrink: 0;
+  border-radius: 100px;
+  background: var(--accent);
+  color: #000;
+  padding: 0.75em 1.1em;
+  font-size: clamp(0.7rem, 1.45vw, 1.3rem);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.featured-work__link:is(:hover, :focus-visible) .featured-work__view {
+  background: var(--accent-soft);
+}
+
+.featured-work__mobile-arrow {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  /* Crop the scrollbar baked into the right edge of the desktop captures. */
+  .featured-work__image {
+    transform: scale(1.02);
+    transform-origin: top left;
+  }
+}
+
+@media (width < 768px) {
+  .featured-work__preview {
+    aspect-ratio: 390 / 800;
+  }
+
+  .featured-work__details {
+    position: absolute;
+    inset: auto 0 0;
+    justify-content: center;
+    padding: 3rem 1rem 1.25rem;
+    background: linear-gradient(transparent, #000d);
+    text-align: center;
+  }
+
+  .featured-work__details h3 {
+    margin: 0;
+    font-size: clamp(1.65rem, 7vw, 3rem);
+    text-transform: uppercase;
+  }
+
+  .featured-work__category,
+  .featured-work__description,
+  .featured-work__view {
+    display: none;
+  }
+
+  .featured-work__mobile-arrow {
+    position: absolute;
+    inset: 1rem 1rem auto auto;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 0.65rem;
+    background: var(--accent);
+    color: #000;
+  }
+}
+
+@media (width < 768px) and (prefers-reduced-motion: no-preference),
+  (min-height: 660px) and (prefers-reduced-motion: no-preference) {
+  .featured-work__heading {
+    position: sticky;
+    top: 5.5rem;
+  }
+
+  .featured-work__card {
+    position: sticky;
+    opacity: var(--work-card-opacity, 1);
+    scale: var(--work-card-scale, 1);
+    transform-origin: center top;
+  }
+
+  .featured-work__card:focus-within {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .featured-work__card[data-covered]:not(:focus-within) {
+    pointer-events: none;
+  }
+}
+
+@media (width < 768px) and (prefers-reduced-motion: no-preference) {
+  .featured-work__preview {
+    max-height: calc(100svh - 8.5rem);
+  }
+}
+
+@media (min-width: 768px) and (min-height: 660px) and (prefers-reduced-motion: no-preference) {
+  /* Keep room for the project caption while the taller preview is pinned. */
+  .featured-work__preview {
+    max-height: min(72svh, calc(100svh - 17rem));
+  }
+}

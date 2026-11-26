@@ -86,7 +86,73 @@ a:active {
   transition: transform 300ms ease, opacity 200ms ease;
 }
 
+/* ── Hero opening curtain ─────────────────────────────────── */
+.hero-reveal {
+  --hero-reveal-hold: 400ms;
+  --hero-reveal-duration: 1050ms;
+  position: fixed;
+  inset: 0;
+  max-width: 100vw;
+  max-height: 100dvh;
+  z-index: 60; /* Above the header, below the custom cursor. */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  pointer-events: none;
+  font-size: clamp(1.5rem, 12vw, 10rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  animation: hero-reveal-dismiss var(--hero-reveal-duration) step-end var(--hero-reveal-hold) forwards;
+}
+
+.hero-reveal__panel {
+  display: flex;
+  align-items: center;
+  background: #000;
+  color: var(--accent);
+  white-space: nowrap;
+  animation: hero-reveal-open var(--hero-reveal-duration) cubic-bezier(0.76, 0, 0.24, 1) var(--hero-reveal-hold) both;
+}
+
+.hero-reveal__panel--left {
+  --hero-reveal-direction: -1;
+  justify-content: flex-end;
+  padding-inline-end: 0.1em;
+}
+
+.hero-reveal__panel--right {
+  --hero-reveal-direction: 1;
+  padding-inline-start: 0.1em;
+}
+
+.hero-reveal__panel > span {
+  transform: scaleX(0.7);
+  transform-origin: left center;
+}
+
+.hero-reveal__panel--left > span {
+  transform-origin: right center;
+}
+
+/* Expose the focus indicator immediately without restarting the curtain. */
+main:has(:focus-visible) .hero-reveal {
+  opacity: 0;
+}
+
+@keyframes hero-reveal-open {
+  to { transform: translateX(calc(var(--hero-reveal-direction) * 100%)); }
+}
+
+@keyframes hero-reveal-dismiss {
+  to { visibility: hidden; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-reveal {
+    display: none;
+  }
+
   .accordion-panel,
   .accordion-icon-line {
     transition: none;

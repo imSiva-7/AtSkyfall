@@ -1,8 +1,9 @@
 "use client";
 
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { Fragment, forwardRef, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
+import "./featured-work.css";
 
 const CARD_BACKGROUNDS = [
   "radial-gradient(ellipse at 80% 20%, #548496 0%, #244b61 65%)",
@@ -71,7 +72,7 @@ const TEAM_PROJECTS = [
     display: "carromel.com",
     tag: "Team Project",
     desc: "A website I worked on as part of a team.",
-    thumb: "/project-previews/carromel-team-2026-10-14.webp",
+    thumb: "/project-previews/carromel-team-2026-10-14.jpg",
     mobileThumb: "/project-previews/carromel-mobile-v2.webp",
   },
   {
@@ -91,7 +92,7 @@ const TEAM_PROJECTS = [
     display: "aivida.in",
     tag: "Team Project",
     desc: "A website I worked on as part of a team.",
-    thumb: "/project-previews/aivida-team-2026-10-14.webp",
+    thumb: "/project-previews/aivida-team-2026-10-14.jpg",
     mobileThumb: "/project-previews/aivida-mobile-v2.webp",
   },
   {
@@ -101,7 +102,7 @@ const TEAM_PROJECTS = [
     display: "dupattastic.com",
     tag: "Team Project",
     desc: "A website I worked on as part of a team.",
-    thumb: "/project-previews/dupattastic-team-2026-10-14.webp",
+    thumb: "/project-previews/dupattastic-team-2026-10-14.jpg",
     mobileThumb: "/project-previews/dupattastic-mobile-v2.webp",
   },
   {
@@ -246,7 +247,7 @@ function ProjectCard({
   );
 }
 
-const Work = forwardRef<HTMLElement, { team?: boolean }>(
+const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
   ({ team = false }, ref) => {
     const projects = team ? TEAM_PROJECTS : PROJECTS;
     const showcaseLabel = team ? "Team project showcase" : "Project showcase";
@@ -663,6 +664,116 @@ const Work = forwardRef<HTMLElement, { team?: boolean }>(
     );
   },
 );
+
+CarouselWork.displayName = "CarouselWork";
+
+function FeaturedWorkPreview({ project }: { project: (typeof TEAM_PROJECTS)[number] }) {
+  const { props: desktop } = getImageProps({
+    src: project.thumb,
+    alt: "",
+    fill: true,
+    sizes: "(min-width: 1500px) 1440px, 96vw",
+    className: "featured-work__image",
+  });
+  const { props: mobile } = getImageProps({
+    src: project.mobileThumb,
+    alt: "",
+    fill: true,
+    sizes: "calc(100vw - 2rem)",
+  });
+
+  return (
+    <picture>
+      <source media="(width < 768px)" srcSet={mobile.srcSet} sizes={mobile.sizes} />
+      <img {...desktop} alt="" />
+    </picture>
+  );
+}
+
+const Work = forwardRef<HTMLElement, { team?: boolean }>(({ team }, ref) => {
+  const stackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const stack = stackRef.current;
+    if (!team || !stack) return;
+
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const cards = [...stack.querySelectorAll<HTMLElement>(".featured-work__card")];
+    // These markers stay in the normal flow even when the cards pin to the viewport.
+    const markers = [...stack.querySelectorAll<HTMLElement>(".featured-work__marker")];
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      if (!motionPreference.matches) return;
+      const viewport = window.innerHeight;
+      const start = viewport * 0.88;
+      const finish = viewport * 0.23;
+      const positions = markers.map((marker) => marker.getBoundingClientRect().top);
+      cards.slice(0, -1).forEach((card, index) => {
+        const progress = Math.min(1, Math.max(0, (start - positions[index + 1]) / (start - finish)));
+        card.style.setProperty("--work-card-opacity", `${1 - progress}`);
+        card.style.setProperty("--work-card-scale", `${1 - progress * 0.1}`);
+        card.toggleAttribute("data-covered", progress === 1);
+      });
+    };
+    const schedule = () => {
+      if (!frame && motionPreference.matches) frame = requestAnimationFrame(update);
+    };
+
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    motionPreference.addEventListener("change", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      motionPreference.removeEventListener("change", schedule);
+    };
+  }, [team]);
+
+  if (!team) return <CarouselWork ref={ref} />;
+
+  return (
+    <section ref={ref} id="team-projects" className="featured-work scroll-mt-20" aria-labelledby="team-work-label">
+      <header className="featured-work__heading">
+        <p id="team-work-label" className="featured-work__eyebrow">Projects worked on with a team</p>
+        <h2 className="featured-work__title">Work</h2>
+      </header>
+
+      <div ref={stackRef} className="featured-work__stack">
+        {TEAM_PROJECTS.map((project, index) => (
+          <Fragment key={project.id}>
+          <div className="featured-work__marker" aria-hidden="true" />
+          <article className="featured-work__card" style={{ top: `calc(6rem + ${index * 0.375}rem)` }}>
+            <a href={project.url} target="_blank" rel="noopener noreferrer" className="featured-work__link" aria-labelledby={`work-${project.id}`} aria-describedby={`work-${project.id}-description`}>
+              <div className="featured-work__preview" style={{ background: TEAM_CARD_BACKGROUNDS[index] }}>
+                <FeaturedWorkPreview project={project} />
+              </div>
+              <div className="featured-work__details">
+                <div>
+                  <p className="featured-work__category">{String(index + 1).padStart(2, "0")} / {project.tag}</p>
+                  <h3 id={`work-${project.id}`}>{project.title}</h3>
+                  <p id={`work-${project.id}-description`} className="featured-work__description">
+                    {project.desc}<span className="sr-only"> Opens in a new tab.</span>
+                  </p>
+                </div>
+                <span className="featured-work__view" aria-hidden="true">View <span>↗</span></span>
+              </div>
+              <span className="featured-work__mobile-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 19 19 5M7 5h12v12" />
+                </svg>
+              </span>
+            </a>
+          </article>
+          </Fragment>
+        ))}
+      </div>
+    </section>
+  );
+});
 
 Work.displayName = "Work";
 export default Work;

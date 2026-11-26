@@ -61,6 +61,11 @@ const Hero = forwardRef<HTMLElement, Props>(
       ref={ref}
       className="relative min-h-[80svh] w-full overflow-hidden flex items-center justify-center pb-28 pt-36 sm:min-h-screen sm:py-28"
     >
+      <div className="hero-reveal" aria-hidden="true">
+        <div className="hero-reveal__panel hero-reveal__panel--left"><span>THINK.</span></div>
+        <div className="hero-reveal__panel hero-reveal__panel--right"><span>BUILD.</span></div>
+      </div>
+
       <div className="pointer-events-none absolute inset-0 overflow-hidden bg-black [container-type:size]" aria-hidden="true">
         <iframe
           ref={iframeRef}
