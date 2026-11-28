@@ -2,7 +2,7 @@
 
 import { Fragment, forwardRef, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import "./featured-work.css";
 
 const CARD_BACKGROUNDS = [
@@ -127,6 +127,82 @@ const TEAM_PROJECTS = [
   },
 ];
 
+function ProjectMonitor({
+  project,
+  className,
+  sizes,
+}: {
+  project: (typeof PROJECTS)[number];
+  className: string;
+  sizes: string;
+}) {
+  const [previewFailed, setPreviewFailed] = useState(false);
+
+  return (
+    <div className={`work-desktop ${className}`}>
+      <div className="work-desktop-screen">
+        {previewFailed ? (
+          <div className="flex h-full items-center justify-center bg-[var(--background)] px-4 text-center text-sm font-bold text-black">
+            {project.title}
+          </div>
+        ) : (
+          <Image
+            src={project.thumb}
+            alt=""
+            fill
+            sizes={sizes}
+            loading="lazy"
+            onError={() => setPreviewFailed(true)}
+            className="object-cover object-top"
+          />
+        )}
+      </div>
+      <div className="work-desktop-chin" />
+      <div className="work-desktop-stand" />
+      <div className="work-desktop-foot" />
+    </div>
+  );
+}
+
+function ProjectPhone({
+  project,
+  className,
+  sizes,
+}: {
+  project: (typeof PROJECTS)[number];
+  className: string;
+  sizes: string;
+}) {
+  const [mobileFailed, setMobileFailed] = useState(false);
+
+  return (
+    <div className={`work-phone ${className}`}>
+      <span className="work-phone-button work-phone-button--action" />
+      <span className="work-phone-button work-phone-button--volume-up" />
+      <span className="work-phone-button work-phone-button--volume-down" />
+      <span className="work-phone-button work-phone-button--side" />
+      <div className="work-phone-screen">
+        {mobileFailed ? (
+          <div className="flex h-full items-center justify-center p-2 text-center text-[10px] font-bold text-black">
+            {project.title}
+          </div>
+        ) : (
+          <Image
+            src={project.mobileThumb}
+            alt=""
+            fill
+            sizes={sizes}
+            loading="lazy"
+            onError={() => setMobileFailed(true)}
+            className="object-cover object-top"
+          />
+        )}
+      </div>
+      <div className="work-phone-island" />
+    </div>
+  );
+}
+
 function ProjectCard({
   project,
   index,
@@ -140,8 +216,6 @@ function ProjectCard({
   team?: boolean;
   duplicate?: boolean;
 }) {
-  const [previewFailed, setPreviewFailed] = useState(false);
-  const [mobileFailed, setMobileFailed] = useState(false);
   const backgrounds = team ? TEAM_CARD_BACKGROUNDS : CARD_BACKGROUNDS;
 
   return (
@@ -180,52 +254,16 @@ function ProjectCard({
         </div>
         <div className="relative min-h-0 flex-1" aria-hidden="true">
           <div className="absolute bottom-6 left-4 right-4 h-7 rounded-[50%] bg-black/25 blur-xl" />
-          <div
-            className={`work-desktop ${reduceMotion ? "" : "work-device-motion work-desktop-motion"}`}
-          >
-            <div className="work-desktop-screen">
-              {previewFailed ? (
-                <div className="flex h-full items-center justify-center bg-[var(--background)] px-4 text-center text-sm font-bold text-black">
-                  {project.title}
-                </div>
-              ) : (
-                <Image
-                  src={project.thumb}
-                  alt=""
-                  fill
-                  sizes="(max-width: 639px) 70vw, 340px"
-                  loading="lazy"
-                  onError={() => setPreviewFailed(true)}
-                  className="object-cover object-top"
-                />
-              )}
-            </div>
-            <div className="work-desktop-chin" />
-            <div className="work-desktop-stand" />
-            <div className="work-desktop-foot" />
-          </div>
-          <div
-            className={`work-phone ${reduceMotion ? "" : "work-device-motion work-phone-motion"}`}
-          >
-            <div className="work-phone-screen">
-              {mobileFailed ? (
-                <div className="flex h-full items-center justify-center p-2 text-center text-[10px] font-bold text-black">
-                  {project.title}
-                </div>
-              ) : (
-                <Image
-                  src={project.mobileThumb}
-                  alt=""
-                  fill
-                  sizes="120px"
-                  loading="lazy"
-                  onError={() => setMobileFailed(true)}
-                  className="object-cover object-top"
-                />
-              )}
-            </div>
-            <div className="work-phone-speaker" />
-          </div>
+          <ProjectMonitor
+            project={project}
+            className={reduceMotion ? "" : "work-device-motion work-desktop-motion"}
+            sizes="(max-width: 639px) 70vw, 340px"
+          />
+          <ProjectPhone
+            project={project}
+            className={reduceMotion ? "" : "work-device-motion work-phone-motion"}
+            sizes="120px"
+          />
         </div>
         <div className="relative z-10 flex items-end justify-between gap-4 border-t border-[var(--accent-hover)]/60 pt-4">
           <div className="min-w-0">
@@ -536,74 +574,6 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
               transform: translate(-16vw, -16vw);
             }
           }
-          .work-desktop {
-            position: absolute;
-            top: 18%;
-            left: 2%;
-            width: 88%;
-            transform: rotate(-7deg);
-            filter: drop-shadow(0 16px 16px #0005);
-          }
-          .work-desktop-screen {
-            position: relative;
-            aspect-ratio: 16 / 10;
-            overflow: hidden;
-            border: 8px solid #171918;
-            border-bottom-width: 5px;
-            border-radius: 13px 13px 2px 2px;
-            background: var(--background);
-          }
-          .work-desktop-chin {
-            height: 19px;
-            border-radius: 0 0 10px 10px;
-            background: linear-gradient(110deg, #999b96, #e1e1dc 45%, #898b85);
-          }
-          .work-desktop-stand {
-            width: 18%;
-            height: 31px;
-            margin: auto;
-            background: linear-gradient(90deg, #676963, #d7d7d0 50%, #6e706a);
-            clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%);
-          }
-          .work-desktop-foot {
-            width: 43%;
-            height: 8px;
-            margin: auto;
-            border-radius: 50%;
-            background: linear-gradient(#d3d4ce, #6e706a);
-          }
-          .work-phone {
-            position: absolute;
-            z-index: 2;
-            right: 0;
-            bottom: 7%;
-            width: 29%;
-            aspect-ratio: 390 / 844;
-            padding: 4px;
-            transform: rotate(8deg);
-            border: 2px solid #a6a8a0;
-            border-radius: 18px;
-            background: #171918;
-            box-shadow:
-              0 16px 20px #0008,
-              inset 0 0 0 1px #555;
-          }
-          .work-phone-screen {
-            position: relative;
-            height: 100%;
-            overflow: hidden;
-            border-radius: 12px;
-            background: var(--background);
-          }
-          .work-phone-speaker {
-            position: absolute;
-            top: 7px;
-            left: 39%;
-            width: 22%;
-            height: 3px;
-            border-radius: 4px;
-            background: #171918;
-          }
           .work-device-motion {
             will-change: transform;
           }
@@ -667,29 +637,6 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
 
 CarouselWork.displayName = "CarouselWork";
 
-function FeaturedWorkPreview({ project }: { project: (typeof TEAM_PROJECTS)[number] }) {
-  const { props: desktop } = getImageProps({
-    src: project.thumb,
-    alt: "",
-    fill: true,
-    sizes: "(min-width: 1500px) 1440px, 96vw",
-    className: "featured-work__image",
-  });
-  const { props: mobile } = getImageProps({
-    src: project.mobileThumb,
-    alt: "",
-    fill: true,
-    sizes: "calc(100vw - 2rem)",
-  });
-
-  return (
-    <picture>
-      <source media="(width < 768px)" srcSet={mobile.srcSet} sizes={mobile.sizes} />
-      <img {...desktop} alt="" />
-    </picture>
-  );
-}
-
 const Work = forwardRef<HTMLElement, { team?: boolean }>(({ team }, ref) => {
   const stackRef = useRef<HTMLDivElement>(null);
 
@@ -748,8 +695,17 @@ const Work = forwardRef<HTMLElement, { team?: boolean }>(({ team }, ref) => {
           <div className="featured-work__marker" aria-hidden="true" />
           <article className="featured-work__card" style={{ top: `calc(6rem + ${index * 0.375}rem)` }}>
             <a href={project.url} target="_blank" rel="noopener noreferrer" className="featured-work__link" aria-labelledby={`work-${project.id}`} aria-describedby={`work-${project.id}-description`}>
-              <div className="featured-work__preview" style={{ background: TEAM_CARD_BACKGROUNDS[index] }}>
-                <FeaturedWorkPreview project={project} />
+              <div className="featured-work__preview" style={{ background: TEAM_CARD_BACKGROUNDS[index] }} aria-hidden="true">
+                <ProjectMonitor
+                  project={project}
+                  className="featured-work__monitor"
+                  sizes="(max-width: 767px) 74vw, (max-width: 1200px) 72vw, 860px"
+                />
+                <ProjectPhone
+                  project={project}
+                  className="featured-work__phone"
+                  sizes="(max-width: 767px) 26vw, 210px"
+                />
               </div>
               <div className="featured-work__details">
                 <div>
