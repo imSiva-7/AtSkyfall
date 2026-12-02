@@ -1,7 +1,8 @@
 "use client";
 
-import { forwardRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { forwardRef, useEffect, useRef } from "react";
+import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { observeVisibility } from "./useSectionVisibility";
 
 const EVENTS = [
   {
@@ -39,24 +40,48 @@ const EVENTS = [
 const JourneyMilestone = ({
   event,
   index,
+  scrollYProgress,
 }: {
   event: (typeof EVENTS)[number];
   index: number;
+  scrollYProgress: MotionValue<number>;
 }) => {
+  const milestoneRef = useRef<HTMLLIElement>(null);
   const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll();
+  const visibleProgress = useMotionValue(scrollYProgress.get());
   const start = 0.36 + (index / EVENTS.length) * 0.3;
   const end = start + 0.12;
-  const opacity = useTransform(scrollYProgress, [start, end], [0.35, 1]);
-  const scale = useTransform(scrollYProgress, [start, end], [0.8, 1]);
+  const opacity = useTransform(visibleProgress, [start, end], [0.35, 1]);
+  const scale = useTransform(visibleProgress, [start, end], [0.8, 1]);
   const glow = useTransform(
-    scrollYProgress,
+    visibleProgress,
     [start, end],
     ["0 0 0 rgba(255,255,255,0)", "0 0 22px rgba(255,255,255,0.85)"],
   );
 
+  useEffect(() => {
+    const milestone = milestoneRef.current;
+    if (!milestone || reduceMotion) return;
+
+    let unsubscribe: (() => void) | undefined;
+    const stopObserving = observeVisibility([milestone], (visible) => {
+      unsubscribe?.();
+      unsubscribe = undefined;
+      if (visible) {
+        const update = (progress: number) => visibleProgress.set(progress);
+        update(scrollYProgress.get());
+        unsubscribe = scrollYProgress.on("change", update);
+      }
+    });
+    return () => {
+      unsubscribe?.();
+      stopObserving();
+    };
+  }, [reduceMotion, scrollYProgress, visibleProgress]);
+
   return (
     <li
+      ref={milestoneRef}
       className={`relative min-h-[190px] pl-24 lg:flex lg:h-[240px] lg:items-center lg:pl-0 ${index % 2 === 0 ? "lg:justify-start" : "lg:justify-end"}`}
     >
       <motion.span
@@ -104,7 +129,10 @@ const JourneyMilestone = ({
   );
 };
 
-const Timeline = forwardRef<HTMLElement>((_, ref) => (
+const Timeline = forwardRef<HTMLElement>((_, ref) => {
+  const { scrollYProgress } = useScroll();
+
+  return (
   <section
     ref={ref}
     className="scroll-mt-20 bg-[var(--background)] py-20 sm:py-28 md:py-32"
@@ -160,13 +188,15 @@ const Timeline = forwardRef<HTMLElement>((_, ref) => (
               key={`${event.y}-${event.t}`}
               event={event}
               index={index}
+              scrollYProgress={scrollYProgress}
             />
           ))}
         </ol>
       </div>
     </div>
   </section>
-));
+  );
+});
 
 Timeline.displayName = "Timeline";
 export default Timeline;

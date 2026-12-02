@@ -1,10 +1,18 @@
 "use client";
 
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { observeVisibility } from "./useSectionVisibility";
 
-type YouTubePlayer = { mute: () => void; unMute: () => void; isMuted: () => boolean };
+type YouTubePlayer = {
+  mute: () => void;
+  unMute: () => void;
+  isMuted: () => boolean;
+  playVideo: () => void;
+  pauseVideo: () => void;
+};
 type YouTubeWindow = Window & {
   YT?: { Player?: new (element: HTMLIFrameElement, options: { events: { onReady: (event: { target: YouTubePlayer }) => void } }) => YouTubePlayer };
+  onYouTubeIframeAPIReady?: () => void;
 };
 
 type Props = {
@@ -15,34 +23,62 @@ type Props = {
 const Hero = forwardRef<HTMLElement, Props>(
   ({ onViewWork, onConnect }, ref) => {
     const iframeRef = useRef<HTMLIFrameElement>(null);
+    const videoRef = useRef<HTMLDivElement>(null);
+    const revealRef = useRef<HTMLDivElement>(null);
+    const indicatorRef = useRef<HTMLDivElement>(null);
     const playerRef = useRef<YouTubePlayer | null>(null);
     const [muted, setMuted] = useState(true);
     const [ready, setReady] = useState(false);
 
     useEffect(() => {
+      const iframe = iframeRef.current;
+      const video = videoRef.current;
+      const reveal = revealRef.current;
+      const indicator = indicatorRef.current;
+      if (!iframe || !video || !reveal || !indicator) return;
+
       let active = true;
-      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
-        const script = document.createElement("script");
-        script.src = "https://www.youtube.com/iframe_api";
-        script.async = true;
-        document.head.appendChild(script);
-      }
-      const timer = window.setInterval(() => {
-        const Player = (window as YouTubeWindow).YT?.Player;
-        if (!Player || !iframeRef.current) return;
-        window.clearInterval(timer);
-        new Player(iframeRef.current, {
+      const youtube = window as YouTubeWindow;
+      const previousReady = youtube.onYouTubeIframeAPIReady;
+      const stopObserving = observeVisibility([video, reveal, indicator], (visible, element) => {
+        if (element !== video) return;
+        if (visible) playerRef.current?.playVideo();
+        else playerRef.current?.pauseVideo();
+      });
+      const createPlayer = () => {
+        const Player = youtube.YT?.Player;
+        if (!active || !Player) return;
+        new Player(iframe, {
           events: { onReady: ({ target }) => {
             if (!active) return;
             target.mute();
             playerRef.current = target;
+            if (video.dataset.visible === "true" && !document.hidden) target.playVideo();
             setReady(true);
           } },
         });
-      }, 100);
+      };
+      const onApiReady = () => {
+        previousReady?.();
+        createPlayer();
+      };
+
+      if (youtube.YT?.Player) {
+        queueMicrotask(createPlayer);
+      } else {
+        youtube.onYouTubeIframeAPIReady = onApiReady;
+        if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+          const script = document.createElement("script");
+          script.src = "https://www.youtube.com/iframe_api";
+          script.async = true;
+          document.head.appendChild(script);
+        }
+      }
+
       return () => {
         active = false;
-        window.clearInterval(timer);
+        stopObserving();
+        if (youtube.onYouTubeIframeAPIReady === onApiReady) youtube.onYouTubeIframeAPIReady = previousReady;
         playerRef.current = null;
       };
     }, []);
@@ -61,15 +97,15 @@ const Hero = forwardRef<HTMLElement, Props>(
       ref={ref}
       className="relative min-h-[80svh] w-full overflow-hidden flex items-center justify-center pb-28 pt-36 sm:min-h-screen sm:py-28"
     >
-      <div className="hero-reveal" aria-hidden="true">
+      <div ref={revealRef} className="hero-reveal" aria-hidden="true">
         <div className="hero-reveal__panel hero-reveal__panel--left"><span>THINK.</span></div>
         <div className="hero-reveal__panel hero-reveal__panel--right"><span>BUILD.</span></div>
       </div>
 
-      <div className="pointer-events-none absolute inset-0 overflow-hidden bg-black [container-type:size]" aria-hidden="true">
+      <div ref={videoRef} className="pointer-events-none absolute inset-0 overflow-hidden bg-black [container-type:size]" aria-hidden="true">
         <iframe
           ref={iframeRef}
-          src="https://www.youtube.com/embed/xvT1jH8B9AM?autoplay=1&mute=1&loop=1&playlist=xvT1jH8B9AM&controls=0&playsinline=1&rel=0&enablejsapi=1"
+          src="https://www.youtube.com/embed/xvT1jH8B9AM?mute=1&loop=1&playlist=xvT1jH8B9AM&controls=0&playsinline=1&rel=0&enablejsapi=1"
           title="Background video"
           allow="autoplay; encrypted-media"
           referrerPolicy="strict-origin-when-cross-origin"
@@ -133,8 +169,8 @@ const Hero = forwardRef<HTMLElement, Props>(
           {muted ? <path d="m16 9 6 6m0-6-6 6" /> : <><path d="M15 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></>}
         </svg>
       </button>
-      <div className="hero-scroll-indicator absolute bottom-8 left-1/2 -translate-x-1/2 text-white/40 text-[10px] tracking-[0.5em] animate-bounce">
-        SCROLL
+      <div ref={indicatorRef} className="hero-scroll-indicator absolute bottom-8 left-1/2 -translate-x-1/2 text-white/40 text-[10px] tracking-[0.5em]">
+        <span className="block motion-safe:animate-bounce">SCROLL</span>
       </div>
     </section>
     );

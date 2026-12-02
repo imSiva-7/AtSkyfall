@@ -1,10 +1,10 @@
 "use client";
 
-import { forwardRef, useRef, type CSSProperties } from "react";
+import { forwardRef, useEffect, useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import { SKILL_LOGOS } from "./skillLogos";
 import WhatsAppLink from "./WhatsAppLink";
-import useSectionVisibility from "./useSectionVisibility";
+import { observeVisibility } from "./useSectionVisibility";
 
 const POSITIONS = [
   { left: "4%", top: "27%", tilt: "-14deg" },
@@ -20,20 +20,22 @@ const POSITIONS = [
 ];
 
 const Contact = forwardRef<HTMLElement>((_, ref) => {
-  const sectionRef = useRef<HTMLElement>(null);
-  useSectionVisibility(sectionRef);
+  const logoLayerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const layer = logoLayerRef.current;
+    if (!layer) return;
+    return observeVisibility(layer.querySelectorAll<HTMLElement>(".floating-skill"));
+  }, []);
 
   return (
   <section
-    ref={(node) => {
-      sectionRef.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    }}
+    ref={ref}
     id="contact"
     className="relative isolate scroll-mt-16 overflow-hidden bg-[#0b0b0b] px-5 py-32 text-center text-white sm:px-10 sm:py-44 lg:py-48"
   >
     <div
+      ref={logoLayerRef}
       className="pointer-events-none absolute inset-0 -z-10"
       aria-hidden="true"
     >
@@ -56,7 +58,7 @@ const Contact = forwardRef<HTMLElement>((_, ref) => {
             } as CSSProperties
           }
         >
-          <div className="flex h-full w-full items-center justify-center">
+          <div className="floating-skill__icon flex h-full w-full items-center justify-center">
             <Image
               src={skill.src}
               alt=""
@@ -113,11 +115,13 @@ const Contact = forwardRef<HTMLElement>((_, ref) => {
         top: var(--skill-top);
         width: 72px;
         height: 84px;
+      }
+      .floating-skill__icon {
         animation: contact-skill-float var(--skill-duration) ease-in-out
           infinite paused;
         animation-delay: var(--skill-delay);
       }
-      section[data-visible="true"] .floating-skill {
+      .floating-skill[data-visible="true"] .floating-skill__icon {
         animation-play-state: running;
       }
       @keyframes contact-skill-float {
@@ -162,7 +166,7 @@ const Contact = forwardRef<HTMLElement>((_, ref) => {
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .floating-skill {
+        .floating-skill__icon {
           animation: none;
           transform: rotate(var(--skill-tilt)) scale(var(--skill-scale));
         }

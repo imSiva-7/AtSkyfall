@@ -1,8 +1,9 @@
 "use client";
 
 import { Fragment, forwardRef, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import Image from "next/image";
+import { observeVisibility } from "./useSectionVisibility";
 import "./featured-work.css";
 
 const CARD_BACKGROUNDS = [
@@ -219,13 +220,9 @@ function ProjectCard({
   const backgrounds = team ? TEAM_CARD_BACKGROUNDS : CARD_BACKGROUNDS;
 
   return (
-    <motion.article
-      initial={reduceMotion || duplicate ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4 }}
+    <article
       aria-hidden={duplicate || undefined}
-      className="w-[86vw] max-w-[390px] shrink-0 snap-center sm:w-[390px] sm:max-w-none lg:w-[420px]"
+      className={`w-[86vw] max-w-[390px] shrink-0 snap-center sm:w-[390px] sm:max-w-none lg:w-[420px] ${duplicate ? "" : "viewport-reveal [--reveal-duration:400ms]"}`}
     >
       <a
         href={project.url}
@@ -252,7 +249,7 @@ function ProjectCard({
             {project.title}
           </h3>
         </div>
-        <div className="relative min-h-0 flex-1" aria-hidden="true">
+        <div className="work-device-preview relative min-h-0 flex-1" aria-hidden="true">
           <div className="absolute bottom-6 left-4 right-4 h-7 rounded-[50%] bg-black/25 blur-xl" />
           <ProjectMonitor
             project={project}
@@ -281,7 +278,7 @@ function ProjectCard({
         </div>
         <span className="sr-only">{project.desc}</span>
       </a>
-    </motion.article>
+    </article>
   );
 }
 
@@ -297,23 +294,10 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
     useEffect(() => {
       const section = trackRef.current?.closest("section");
       if (!section) return;
-      let inView = false;
-      const update = () => {
-        section.dataset.visible = String(inView && !document.hidden);
-      };
-      const observer = new IntersectionObserver(([entry]) => {
-        inView = entry.isIntersecting;
-        update();
-      });
-      section.dataset.visible = "false";
-      observer.observe(section);
-      document.addEventListener("visibilitychange", update);
-      return () => {
-        observer.disconnect();
-        document.removeEventListener("visibilitychange", update);
-        delete section.dataset.visible;
-      };
-    }, []);
+      return observeVisibility(section.querySelectorAll<HTMLElement>(
+        ".work-orbit-sphere-anchor, .work-device-preview, .viewport-reveal",
+      ));
+    }, [reduceMotion]);
 
     useEffect(() => {
       const track = trackRef.current;
@@ -332,6 +316,7 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
         dragging = true;
       };
       const pointerUp = () => {
+        if (!dragging) return;
         dragging = false;
         resumeAtRef.current = performance.now() + 3000;
       };
@@ -347,6 +332,10 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
       window.addEventListener("pointercancel", pointerUp);
 
       const animate = (time: number) => {
+        if (!visible || document.hidden) {
+          frame = 0;
+          return;
+        }
         const elapsed = previousTime ? Math.min(time - previousTime, 64) : 0;
         previousTime = time;
         const hovering =
@@ -354,8 +343,6 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
           track.matches(":hover");
         const focused = track.contains(document.activeElement);
         if (
-          visible &&
-          !document.hidden &&
           !dragging &&
           !hovering &&
           !focused &&
@@ -373,10 +360,11 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
             lastAppliedPosition = track.scrollLeft;
           }
         }
-        frame = visible && !document.hidden ? requestAnimationFrame(animate) : 0;
+        frame = requestAnimationFrame(animate);
       };
-      const updateVisibility = () => {
-        if (visible && !document.hidden) {
+      const stopObserving = observeVisibility([track], (inView) => {
+        visible = inView;
+        if (visible) {
           if (!frame) {
             previousTime = 0;
             frame = requestAnimationFrame(animate);
@@ -385,17 +373,10 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
           cancelAnimationFrame(frame);
           frame = 0;
         }
-      };
-      const observer = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        updateVisibility();
       });
-      observer.observe(track);
-      document.addEventListener("visibilitychange", updateVisibility);
       return () => {
         cancelAnimationFrame(frame);
-        observer.disconnect();
-        document.removeEventListener("visibilitychange", updateVisibility);
+        stopObserving();
         track.removeEventListener("pointerdown", pointerDown);
         track.removeEventListener("scroll", userScroll);
         window.removeEventListener("pointerup", pointerUp);
@@ -432,8 +413,8 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
           className={`pointer-events-none absolute inset-0 overflow-hidden ${team ? "work-orbit-135" : "work-orbit-45"}`}
           aria-hidden="true"
         >
-          <span className="work-orbit-sphere work-orbit-sphere-one" />
-          <span className="work-orbit-sphere work-orbit-sphere-two" />
+          <span className="work-orbit-sphere-anchor work-orbit-sphere-one"><span className="work-orbit-sphere" /></span>
+          <span className="work-orbit-sphere-anchor work-orbit-sphere-two"><span className="work-orbit-sphere" /></span>
         </div>
         <div className="relative z-10 mx-auto mb-10 max-w-5xl px-5 text-center sm:mb-14">
           <p className="mb-5 text-[10px] tracking-[0.4em] text-white/50 sm:text-xs">
@@ -526,13 +507,17 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
         )}
 
         <style jsx global>{`
-          .work-showcase[data-visible="true"][data-motion="running"]
-            .work-orbit-sphere {
+          .work-showcase[data-motion="running"]
+            .work-orbit-sphere-anchor[data-visible="true"] .work-orbit-sphere {
             animation-play-state: running;
           }
-          .work-orbit-sphere {
+          .work-orbit-sphere-anchor {
             position: absolute;
+          }
+          .work-orbit-sphere {
             display: block;
+            width: 100%;
+            height: 100%;
             border-radius: 50%;
             background: radial-gradient(
               circle at 32% 28%,
@@ -556,12 +541,12 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
             bottom: 14%;
             opacity: 0.45;
           }
-          .work-orbit-45 .work-orbit-sphere-one,
-          .work-orbit-135 .work-orbit-sphere-two {
+          .work-orbit-45 .work-orbit-sphere-one .work-orbit-sphere,
+          .work-orbit-135 .work-orbit-sphere-two .work-orbit-sphere {
             animation: work-sphere-45 16s ease-in-out infinite alternate paused;
           }
-          .work-orbit-135 .work-orbit-sphere-one,
-          .work-orbit-45 .work-orbit-sphere-two {
+          .work-orbit-135 .work-orbit-sphere-one .work-orbit-sphere,
+          .work-orbit-45 .work-orbit-sphere-two .work-orbit-sphere {
             animation: work-sphere-135 13s ease-in-out infinite alternate paused;
           }
           @keyframes work-sphere-45 {
@@ -574,34 +559,25 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
               transform: translate(-16vw, -16vw);
             }
           }
-          .work-device-motion {
-            will-change: transform;
-          }
           .work-desktop-motion {
-            animation: work-desktop-float 7s ease-in-out infinite;
+            animation: work-desktop-float 7s ease-in-out infinite paused;
             transform-origin: 55% 65%;
           }
           .work-phone-motion {
-            animation: work-phone-float 5.8s ease-in-out infinite;
+            animation: work-phone-float 5.8s ease-in-out infinite paused;
             transform-origin: 50% 70%;
           }
-          .work-showcase .work-desktop-motion,
-          .work-showcase .work-phone-motion {
-            animation-play-state: paused;
-          }
-          .work-showcase[data-visible="true"][data-motion="running"]
-            .work-desktop-motion,
-          .work-showcase[data-visible="true"][data-motion="running"]
-            .work-phone-motion {
+          .work-showcase[data-motion="running"]
+            .work-device-preview[data-visible="true"] .work-device-motion {
             animation-play-state: running;
           }
-          .work-showcase[data-visible="true"] .work-project-card:hover .work-desktop-motion,
-          .work-showcase[data-visible="true"] .work-project-card:focus-visible .work-desktop-motion {
+          .work-showcase .work-project-card:is(:hover, :focus-visible)
+            .work-device-preview[data-visible="true"] .work-desktop-motion {
             animation-play-state: paused;
             transform: rotate(-3deg) translate3d(0, -9px, 0) scale(1.015);
           }
-          .work-showcase[data-visible="true"] .work-project-card:hover .work-phone-motion,
-          .work-showcase[data-visible="true"] .work-project-card:focus-visible .work-phone-motion {
+          .work-showcase .work-project-card:is(:hover, :focus-visible)
+            .work-device-preview[data-visible="true"] .work-phone-motion {
             animation-play-state: paused;
             transform: rotate(3deg) translate3d(0, -12px, 0) scale(1.035);
           }
@@ -624,7 +600,7 @@ const CarouselWork = forwardRef<HTMLElement, { team?: boolean }>(
             }
           }
           @media (prefers-reduced-motion: reduce) {
-            .work-project-card,
+            .work-device-motion,
             .work-orbit-sphere {
               animation: none !important;
             }
@@ -644,15 +620,18 @@ const Work = forwardRef<HTMLElement, { team?: boolean }>(({ team }, ref) => {
     const stack = stackRef.current;
     if (!team || !stack) return;
 
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const motionPreference = window.matchMedia(
+      "(width < 768px) and (prefers-reduced-motion: no-preference), (min-height: 660px) and (prefers-reduced-motion: no-preference)",
+    );
     const cards = [...stack.querySelectorAll<HTMLElement>(".featured-work__card")];
     // These markers stay in the normal flow even when the cards pin to the viewport.
     const markers = [...stack.querySelectorAll<HTMLElement>(".featured-work__marker")];
     let frame = 0;
+    let visible = false;
 
     const update = () => {
       frame = 0;
-      if (!motionPreference.matches) return;
+      if (!visible || document.hidden || !motionPreference.matches) return;
       const viewport = window.innerHeight;
       const start = viewport * 0.88;
       const finish = viewport * 0.23;
@@ -665,15 +644,27 @@ const Work = forwardRef<HTMLElement, { team?: boolean }>(({ team }, ref) => {
       });
     };
     const schedule = () => {
-      if (!frame && motionPreference.matches) frame = requestAnimationFrame(update);
+      if (!frame && visible && !document.hidden && motionPreference.matches) {
+        frame = requestAnimationFrame(update);
+      }
     };
 
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
+    const stopObserving = observeVisibility([stack], (inView) => {
+      visible = inView;
+      if (visible) {
+        window.addEventListener("scroll", schedule, { passive: true });
+        schedule();
+      } else {
+        window.removeEventListener("scroll", schedule);
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    });
     window.addEventListener("resize", schedule);
     motionPreference.addEventListener("change", schedule);
     return () => {
       cancelAnimationFrame(frame);
+      stopObserving();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       motionPreference.removeEventListener("change", schedule);

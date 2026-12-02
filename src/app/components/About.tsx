@@ -1,17 +1,23 @@
 "use client";
 
-import { forwardRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { forwardRef, useEffect, useRef } from "react";
+import { observeVisibility } from "./useSectionVisibility";
 
 const About = forwardRef<HTMLElement>((_, ref) => {
-  const reduceMotion = useReducedMotion() ?? false;
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+    return observeVisibility(content.querySelectorAll<HTMLElement>(".viewport-reveal"));
+  }, []);
 
   return (
     <section ref={ref} className="relative scroll-mt-20 bg-[var(--background)] py-20 sm:py-28 md:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-12">
-        <p className="mb-8 text-[10px] tracking-[0.5em] text-black/50 sm:mb-12 sm:text-xs">// 01 — A LITTLE ABOUT ME</p>
-        <div className="grid items-center gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
-          <motion.div initial={reduceMotion ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+        <p className="mb-8 text-[10px] tracking-[0.5em] text-black/50 sm:mb-12 sm:text-xs">{"// 01 — A LITTLE ABOUT ME"}</p>
+        <div ref={contentRef} className="grid items-center gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
+          <div className="viewport-reveal">
             <h2 className="text-[clamp(2.4rem,5vw,4.4rem)] font-extrabold uppercase leading-[0.98] tracking-tight">A designer&apos;s eye.<br /><span className="text-[color:var(--accent-text)]">A developer&apos;s mind.</span></h2>
             <p className="mt-7 max-w-xl text-lg font-semibold leading-relaxed sm:text-xl">I&apos;m Siva, a full stack developer seeking opportunities to contribute to a software development team.</p>
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-black/60 sm:text-base">My background combines a B.Sc. in Computer Science and an M.Sc. in Information Technology with full stack internships at Weboin Technologies and Aivida Healthcare Technologies, hands-on web projects, and freelance work. I focus on responsive interfaces, clear code, and practical problem-solving.</p>
@@ -19,9 +25,9 @@ const About = forwardRef<HTMLElement>((_, ref) => {
               {["React & Next.js", "TypeScript", "Full stack development"].map(skill => <span key={skill} className="rounded-full border border-black/15 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-black/65">{skill}</span>)}
             </div>
             <a href="#contact" className="mt-8 inline-flex items-center gap-3 border-b border-black pb-2 text-sm font-bold transition-colors hover:border-[var(--accent)] hover:text-black/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]">Discuss an opportunity <span className="text-lg" aria-hidden="true">↗</span></a>
-          </motion.div>
+          </div>
 
-          <motion.div initial={reduceMotion ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.1 }} className="relative mx-auto w-full max-w-lg">
+          <div className="viewport-reveal relative mx-auto w-full max-w-lg [--reveal-delay:100ms]">
             <div className="relative overflow-hidden rounded-3xl bg-[#111111] p-6 text-white sm:p-8">
               <div className="flex items-center justify-between gap-4 border-b border-white/15 pb-5">
                 <span className="text-sm font-extrabold tracking-[0.3em]">S I V A</span>
@@ -56,7 +62,7 @@ const About = forwardRef<HTMLElement>((_, ref) => {
               </div>
             </div>
             <div className="absolute -bottom-4 right-5 rounded-full border border-black/10 bg-white px-5 py-3 text-[10px] font-bold uppercase tracking-[0.15em] shadow-sm sm:right-8">Built with care<span className="ml-3 inline-block h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" /></div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
